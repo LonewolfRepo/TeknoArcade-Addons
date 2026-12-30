@@ -1,5 +1,24 @@
 {
   "format": 1,
   "name": "TeknoArcade Community",
-  "entries": []
+  "entries": [
+    {
+      "kind": "addon",
+      "id": "sunset",
+      "name": "Sunset",
+      "author": "TeknoArcade",
+      "version": "1.0",
+      "category": "Look And Sound",
+      "description": "Sunset Theme",
+      "for": "every game",
+      "theme": {
+        "background": "#1a0a08",
+        "surface": "#5a2318",
+        "accent": "#b45309",
+        "accent_end": "#be123c"
+      },
+      "url": "zips/sunset.zip",
+      "sha256": "7e3415b4e1f95769735ae9859e61ceb63f99fe767ef14182c257de57334c147e"
+    }
+  ]
 }
