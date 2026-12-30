@@ -1,0 +1,47 @@
+# A pull request is only checked. After a merge, store.json and zips/ are made again from addons/.
+name: store
+on:
+  push:
+    branches: [main]
+    paths: ["addons/**", "build.py", ".github/workflows/store.yml"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q git+https://github.com/LonewolfRepo/TeknoArcade
+      - run: python build.py --check
+  publish:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q git+https://github.com/LonewolfRepo/TeknoArcade
+      - run: python build.py
+      - run: |
+          git add store.json zips
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the store"
+          git push
