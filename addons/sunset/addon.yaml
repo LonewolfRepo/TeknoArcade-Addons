@@ -1,0 +1,10 @@
+name: Sunset
+author: TeknoArcade
+version: '1.0'
+category: Look And Sound
+description: Sunset Theme
+theme:
+  background: '#1a0a08'
+  surface: '#5a2318'
+  accent: '#b45309'
+  accent_end: '#be123c'
