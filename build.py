@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 
 from teknoarcade import addons, themes
+from teknoarcade.launcher import load_data
 
 HERE = Path(__file__).parent
 LIMIT = 25 << 20  # of one addon: the repository holds its zip too
@@ -49,6 +50,8 @@ def entry(a: addons.Addon, sha256: str) -> dict:
     d = a.data
     e = {"kind": "addon", "id": a.id, **{k: str(d[k]) for k in ("name", "author", "version", "category", "description")}}
     e.update({k: d[k] for k in ("system", "game", "game_checksum") if d.get(k)})
+    systems = load_data("systems.yaml")
+    e["for"] = ", ".join(a.games or [systems[s]["name"] for s in a.systems]) or "every game"  # for the website
     if d.get("theme"):
         e["theme"] = {k: d["theme"][k] for k in themes.COLORS}
     return {**e, "url": f"zips/{a.id}.zip", "sha256": sha256}

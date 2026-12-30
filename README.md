@@ -1,5 +1,7 @@
 # TeknoArcade Community Addons
 
+**[See the addons](https://lonewolfrepo.github.io/TeknoArcade-Addons/)** · **[Submit yours](https://github.com/LonewolfRepo/TeknoArcade-Addons/issues/new?template=addon.yml)**
+
 The addons in this repository are the community store of [TeknoArcade](https://github.com/LonewolfRepo/TeknoArcade):
 menu themes, button layouts, cheats, patches and pictures that people made for it.
 
@@ -13,12 +15,16 @@ In TeknoArcade: Settings > Games > Addons > Addon Store > Your Stores. Type this
 
 1. Make it and try it on your own TeknoArcade first. In a game's Addons page, Make An Addon For This Game creates its
    folder; [docs/addons.md](https://github.com/LonewolfRepo/TeknoArcade/blob/main/docs/addons.md) lists all it can change.
-2. Put the folder in `addons/`, named with small letters, digits and dashes, such as `addons/red-armor/`. In its
-   `addon.yaml`, fill in `name`, `author`, `version`, `category` and `description`.
-3. Send a pull request with only that folder. A check tells you within a few minutes if something needs a fix.
-   Leave `store.json` and `zips/` alone: they are made when the pull request is merged.
+2. Zip its folder and send it with the [form](https://github.com/LonewolfRepo/TeknoArcade-Addons/issues/new?template=addon.yml).
+   In a few minutes you get an answer: all good, or what to fix. For an update, use the form again with the same name
+   and a higher version.
 
-For an update, change the folder, raise its `version` and send another pull request.
+If you know GitHub, you can send a pull request instead:
+
+1. Put the folder in `addons/`, named with small letters, digits and dashes, such as `addons/red-armor/`. In its
+   `addon.yaml`, fill in `name`, `author`, `version`, `category` and `description`.
+2. Send a pull request with only that folder. A check tells you within a few minutes if something needs a fix.
+   Leave `store.json` and `zips/` alone: they are made when the pull request is merged.
 
 A theme is the easiest start, `addons/my-theme/addon.yaml`:
 
@@ -40,3 +46,12 @@ The colors must be dark enough for the menu's white text; the check says which o
 - No programs. TeknoArcade refuses them.
 
 A person looks at every addon before it is listed.
+
+## For The Admin
+
+- Each addon waits as a pull request. Look at **Files changed**, then **Merge** (it is listed within minutes) or **Close**.
+- One-time setup: Settings > Actions > General > **Allow GitHub Actions to create and approve pull requests** (for the
+  form), and Settings > Pages > Deploy from a branch, `main`, `/ (root)` (for the website).
+- `python test_submit.py` checks the form's code.
+
+The website's icons are from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).

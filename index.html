@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeknoArcade Community Addons</title>
+<link rel="icon" href="site/logo.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:#e8e6f2;background:linear-gradient(#251f42,#0d0c12 720px) no-repeat #0d0c12}
+a{color:#e8e6f2;text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:20px max(20px,calc(50vw - 592px));background:#0d0c12}
+header img{height:40px;display:block}header b{margin-right:auto}
+main{max-width:1184px;margin:auto;padding:34px 0 60px;width:calc(100% - 40px)}
+h1{font-size:38px;line-height:1.2;color:#fff}h2{font-size:19px;color:#fff}
+.dim{color:#a9a6bd}
+.button{background:linear-gradient(90deg,#1877c4,#8e44d8);color:#fff;font-weight:700;padding:11px 22px;border-radius:12px}
+.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:20px 0 22px}
+.bar button{font:inherit;color:inherit;border:0;cursor:pointer;padding:8px 17px;border-radius:20px;background:#2b2740}
+.bar button[aria-pressed=true]{background:#fff;color:#1c1a26;font-weight:700}
+.bar input{font:inherit;color:#fff;background:#14121e;border:1px solid #6d678c;border-radius:10px;padding:9px 14px;margin-left:auto;width:250px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;padding:0;list-style:none}
+#list li{background:#1c1930;border-radius:14px;overflow:hidden}
+.text{padding:14px 18px 16px;font-size:14.5px;overflow-wrap:anywhere}.by{margin-top:6px}
+.picture{height:176px;position:relative;display:grid;place-items:center}
+.picture img{height:64px;filter:brightness(0) invert(1)}
+.tabs{position:absolute;inset:0 0 auto;height:20px}.tabs i{display:block;width:62px;height:20px}
+.covers{position:absolute;left:16px;top:34px;display:grid;grid-template-columns:repeat(4,46px);gap:8px}.covers i{height:60px;border-radius:4px}
+.panel{position:absolute;right:16px;top:34px;width:92px;height:128px;background:#0006;border-radius:5px}
+</style>
+</head>
+<body>
+<header>
+<img src="site/logo.png" alt="TeknoArcade"><b>Community Addons</b>
+<a href="https://github.com/LonewolfRepo/TeknoArcade/blob/main/docs/addons.md">Make An Addon</a>
+<a class="button" href="https://github.com/LonewolfRepo/TeknoArcade-Addons/issues/new?template=addon.yml">Submit Your Addon</a>
+</header>
+<main>
+<h1>Addons Made By Players</h1>
+<p>Get them inside TeknoArcade: Settings &gt; Games &gt; Addons &gt; Addon Store.</p>
+<div class="bar" id="bar"><input id="search" type="search" placeholder="Search" aria-label="Search"></div>
+<p id="note" role="status">Loading...</p>
+<ul id="list"></ul>
+</main>
+<script>
+// The list as it is now: this page itself is only published again when it changes.
+const STORE = "https://raw.githubusercontent.com/LonewolfRepo/TeknoArcade-Addons/main/store.json";
+const KINDS = ["All", "Themes", "Controls", "Gameplay", "Cheats", "Look And Sound", "Cabinet"];
+const PICTURES = {"Controls": ["sports_esports", "#1f7a4a"], "Gameplay": ["tune", "#2f5b78"], "Cheats": ["bolt", "#8a5a24"],
+                  "Look And Sound": ["photo_library", "#7a3e8c"], "Cabinet": ["lightbulb", "#5b5a2e"]};
+const COVERS = ["#a83632", "#2b57b5", "#2a7b4f", "#8c5a1e", "#4a4660", "#8f3670", "#2b5c72", "#5b5f27"];
+const bar = document.getElementById("bar"), search = document.getElementById("search");
+let addons = [], kind = "All";
+
+// Text from an addon only ever becomes text here, never HTML.
+function add(parent, tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+const color = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#1c1930";
+const kindOf = a => a.theme ? "Themes" : a.category;
+
+function picture(card, a) {
+  const p = add(card, "div", "picture");
+  if (!a.theme) {
+    const [icon, back] = PICTURES[a.category] || ["package", "#4a4660"];
+    p.style.background = `linear-gradient(#0000,#0008),${back}`;
+    Object.assign(add(p, "img"), {src: `site/${icon}.svg`, alt: ""});
+    return;
+  }
+  p.style.background = `linear-gradient(${color(a.theme.surface)},${color(a.theme.background)})`;
+  const tabs = add(p, "div", "tabs");
+  tabs.style.background = color(a.theme.background);
+  add(tabs, "i").style.background = `linear-gradient(90deg,${color(a.theme.accent)},${color(a.theme.accent_end)})`;
+  const covers = add(p, "div", "covers");
+  for (const c of COVERS) add(covers, "i").style.background = `linear-gradient(#0000,#0008),${c}`;
+  add(p, "div", "panel");
+}
+
+function show() {
+  const words = search.value.trim().toLowerCase();
+  const found = addons.filter(a => (kind === "All" || kindOf(a) === kind) &&
+    [a.name, a.author, a.description, a.for].join(" ").toLowerCase().includes(words));
+  const ul = document.getElementById("list");
+  ul.replaceChildren();
+  for (const a of found) {
+    const li = add(ul, "li");
+    picture(li, a);
+    const text = add(li, "div", "text");
+    add(text, "h2", "", a.name);
+    add(text, "p", "dim", a.theme ? "Menu theme" : `${a.category}, ${a.for}`);
+    add(text, "p", "", a.description);
+    add(text, "p", "dim by", `By ${a.author}, version ${a.version}`);
+  }
+  document.getElementById("note").textContent = found.length ? "" : addons.length ? "Nothing found." : "No addons yet. Yours can be the first.";
+}
+
+for (const k of KINDS) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = k;
+  b.setAttribute("aria-pressed", k === kind);
+  b.onclick = () => {
+    kind = k;
+    for (const other of bar.querySelectorAll("button")) other.setAttribute("aria-pressed", other === b);
+    show();
+  };
+  search.before(b);
+}
+search.oninput = show;
+fetch(STORE).then(r => { if (!r.ok) throw r.status; return r.json(); })
+  .then(store => { addons = store.entries; show(); })
+  .catch(() => { document.getElementById("note").textContent = "The list can't be loaded right now. Try again in a minute."; });
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: Submit Your Addon
+description: Put your theme, button layout, cheat, patch or picture in the community store
+title: "Addon: "
+labels: [addon]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What happens next:** in a few minutes you get an answer here, all good or what to fix. Then a person looks at it, and once it is approved it is in everyone's Addon Store.
+        What you send is public. [How to make an addon](https://github.com/LonewolfRepo/TeknoArcade/blob/main/docs/addons.md)
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: For an update, the same name as before.
+    validations: {required: true}
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: A menu theme is Look And Sound.
+      options: [Gameplay, Cheats, Controls, Look And Sound, Cabinet]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.0"
+    validations: {required: true}
+  - type: input
+    id: description
+    attributes:
+      label: What Does It Do?
+      description: One or two sentences.
+    validations: {required: true}
+  - type: textarea
+    id: zip
+    attributes:
+      label: Your Addon's Zip File
+      description: Drop the zip of your addon's folder here and wait until its link appears. 25 MB at most.
+    validations: {required: true}
+  - type: checkboxes
+    id: promise
+    attributes:
+      label: Before You Send It
+      options:
+        - label: I made this, or its maker lets me share it.
+          required: true
+        - label: It has no games or parts of games, and gets around no copy protection.
+          required: true

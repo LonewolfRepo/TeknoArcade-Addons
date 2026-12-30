@@ -1,0 +1,30 @@
+# An addon sent with the form (issue template addon.yml) becomes a pull request. What was sent is never run.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: submit
+on:
+  issues:
+    types: [opened, edited]
+jobs:
+  submit:
+    if: contains(github.event.issue.labels.*.name, 'addon') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: submit-${{ github.event.issue.number }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q git+https://github.com/LonewolfRepo/TeknoArcade
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python submit.py
